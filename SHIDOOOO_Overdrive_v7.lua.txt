@@ -1,0 +1,2076 @@
+-- ============================================================================
+-- SHIDOOOO OVERDRIVE v7 - EXTREME VEHICLE, MOBILITY, COMBAT & HUD SCRIPT
+-- Compatible : PC (Clavier/Souris), Mobile (Tactile), Manette (Gamepad)
+-- ============================================================================
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+local TweenService = game:GetService("TweenService")
+local LocalizationService = game:GetService("LocalizationService")
+local Lighting = game:GetService("Lighting")
+local StarterGui = game:GetService("StarterGui")
+local HttpService = game:GetService("HttpService")
+
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+local Camera = Workspace.CurrentCamera
+
+Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+	if Workspace.CurrentCamera then
+		Camera = Workspace.CurrentCamera
+	end
+end)
+
+-- ============================================================================
+-- 1. TRADUCTION ROBLOX (PARAMÈTRES COMPTE / EXPÉRIENCE)
+-- ============================================================================
+local Dict = {
+	fr = {
+		brand = "SHIDOOOO OVERDRIVE",
+		load_sub = "Chargement des modules extrêmes, physique, radar & combat...",
+		load_1 = "Lecture de la langue Roblox...",
+		load_2 = "Activation des moteurs Overdrive...",
+		load_3 = "Adaptation PC / Mobile...",
+		load_4 = "Overdrive prêt !",
+
+		tab_vehicle = "Véhicule",
+		tab_overdrive = "Overdrive",
+		tab_fly = "Fly & Eau",
+		tab_player = "Perso & Cam",
+		tab_combat = "ESP & Aimbot",
+		tab_hud = "HUD & Langue",
+		search_ph = "Rechercher...",
+
+		sec_drive = "Boost, Frein & Saut",
+		sec_speed = "Speed Changer & Cruise",
+		sec_handling = "Cascades & Stabilité",
+		sec_binds = "Touches PC & Manette",
+
+		boost_pwr = "Puissance Boost",
+		brake_pwr = "Puissance Frein",
+		jump_pwr = "Saut Véhicule",
+		max_speed = "Vitesse Max",
+		accel_rate = "Accélération",
+		realistic_accel = "Accélération Réaliste",
+		cruise_en = "Cruise Control",
+		cruise_spd = "Vitesse Cruise",
+		flip_btn = "Redresser Véhicule",
+		spin360_btn = "360° Instantané",
+		drift_en = "Drift Assist",
+		drift_pwr = "Puissance Drift",
+		stick_en = "Stick to Ground",
+		stick_force = "Force Stick",
+		antiflip_en = "Anti-Tonneau Auto",
+
+		warp_btn = "WARP DASH (TP Avant)",
+		warp_dist = "Distance Warp",
+		slam_btn = "GROUND SLAM (Onde Choc)",
+		slam_pwr = "Puissance Onde Choc",
+		zerog_en = "Gravité Réduite (Moon)",
+		magnet_en = "Aimant Véhicules (Pull)",
+		magnet_pull = "Force Aimant",
+		orbit_en = "Bouclier Cinétique (Orbit)",
+		ram_en = "Mode Bélier Fling",
+		ram_pwr = "Puissance Fling",
+		tp_nearest = "TP Joueur Plus Proche",
+
+		fly_en = "Vehicle Fly",
+		fwf_en = "Fly Sans Véhicule (FwF)",
+		fly_spd = "Vitesse Fly",
+		fly_pitch = "Pitch Caméra",
+		fly_lean = "Inclinaison Virage",
+		fly_antilock = "Anti-Lock Caméra",
+		water_en = "Water Drive",
+		noclip_en = "Noclip Global",
+
+		third_person_en = "Forcer 3ème Personne",
+		zoom_dist = "Distance Caméra",
+		freecam_en = "Drone Caméra Libre",
+		freecam_spd = "Vitesse Drone",
+		spinbot_en = "Spin Bot",
+		spinbot_spd = "Vitesse Spin Bot",
+		ws_en = "Vitesse Personnage",
+		ws_val = "WalkSpeed",
+		jp_en = "Saut Personnage",
+		jp_val = "JumpPower",
+		inf_jump_en = "Saut Infini",
+		antiafk_en = "Anti-AFK",
+
+		esp_en = "ESP Joueurs",
+		esp_glow = "Highlight",
+		esp_name = "Pseudo",
+		esp_hp = "Vie (HP)",
+		esp_dist = "Distance",
+		esp_look = "Look Line",
+		esp_transp = "Transparence",
+
+		aim_en = "Aimbot",
+		aim_center = "Visée Centrée (Mobile)",
+		aim_wall = "WallCheck",
+		aim_team = "TeamCheck",
+		aim_friends = "Ignorer Amis",
+		aim_smooth = "Smoothness (0 = Snap)",
+		aim_pred = "Prédiction (ms)",
+		aim_fov = "Taille FOV",
+		aim_show_fov = "Afficher FOV",
+		aim_rgb_fov = "FOV RGB",
+		aim_autoshoot = "AutoShoot",
+		aim_trigger = "TriggerBot",
+		aim_airshot = "Airshot",
+
+		hud_touch = "HUD Tactile Mobile",
+		hud_speedo = "Compteur Vitesse + Record",
+		hud_hide_others = "Masquer Autres GUI",
+		hud_chat = "Chat Roblox",
+		hud_plist = "Liste Joueurs",
+		hud_fps = "Optimiser Ombres (FPS)",
+		lang_switch = "Langue (Auto / FR / EN)",
+		save_cfg = "Sauvegarder Config",
+		load_cfg = "Charger Config",
+		rebind_msg = "Appuie sur une touche Clavier ou Manette...",
+		rebind_ok = "Bind enregistré : "
+	},
+	en = {
+		brand = "SHIDOOOO OVERDRIVE",
+		load_sub = "Loading extreme modules, physics, radar & combat...",
+		load_1 = "Reading Roblox language...",
+		load_2 = "Enabling Overdrive engines...",
+		load_3 = "Adapting PC / Mobile UI...",
+		load_4 = "Overdrive ready!",
+
+		tab_vehicle = "Vehicle",
+		tab_overdrive = "Overdrive",
+		tab_fly = "Fly & Water",
+		tab_player = "Player & Cam",
+		tab_combat = "ESP & Aimbot",
+		tab_hud = "HUD & Language",
+		search_ph = "Search...",
+
+		sec_drive = "Boost, Brake & Jump",
+		sec_speed = "Speed Changer & Cruise",
+		sec_handling = "Stunts & Stability",
+		sec_binds = "PC & Gamepad Binds",
+
+		boost_pwr = "Boost Power",
+		brake_pwr = "Brake Power",
+		jump_pwr = "Vehicle Jump",
+		max_speed = "Max Speed",
+		accel_rate = "Acceleration",
+		realistic_accel = "Realistic Accel",
+		cruise_en = "Cruise Control",
+		cruise_spd = "Cruise Speed",
+		flip_btn = "Flip Upright",
+		spin360_btn = "Instant 360°",
+		drift_en = "Drift Assist",
+		drift_pwr = "Drift Power",
+		stick_en = "Stick to Ground",
+		stick_force = "Stick Force",
+		antiflip_en = "Auto Anti-Roll",
+
+		warp_btn = "WARP DASH (Forward TP)",
+		warp_dist = "Warp Distance",
+		slam_btn = "GROUND SLAM (Shockwave)",
+		slam_pwr = "Shockwave Power",
+		zerog_en = "Low Gravity (Moon)",
+		magnet_en = "Vehicle Magnet (Pull)",
+		magnet_pull = "Magnet Force",
+		orbit_en = "Kinetic Shield (Orbit)",
+		ram_en = "Ram Fling Mode",
+		ram_pwr = "Fling Power",
+		tp_nearest = "TP Nearest Player",
+
+		fly_en = "Vehicle Fly",
+		fwf_en = "Fly Without Vehicle (FwF)",
+		fly_spd = "Fly Speed",
+		fly_pitch = "Camera Pitch",
+		fly_lean = "Turn Bank",
+		fly_antilock = "Camera Anti-Lock",
+		water_en = "Water Drive",
+		noclip_en = "Global Noclip",
+
+		third_person_en = "Force 3rd Person",
+		zoom_dist = "Camera Distance",
+		freecam_en = "Free Camera Drone",
+		freecam_spd = "Drone Speed",
+		spinbot_en = "Spin Bot",
+		spinbot_spd = "Spin Bot Speed",
+		ws_en = "Player Speed",
+		ws_val = "WalkSpeed",
+		jp_en = "Player Jump",
+		jp_val = "JumpPower",
+		inf_jump_en = "Infinite Jump",
+		antiafk_en = "Anti-AFK",
+
+		esp_en = "Player ESP",
+		esp_glow = "Highlight",
+		esp_name = "Name",
+		esp_hp = "Health (HP)",
+		esp_dist = "Distance",
+		esp_look = "Look Line",
+		esp_transp = "Transparency",
+
+		aim_en = "Aimbot",
+		aim_center = "Center Aim (Mobile)",
+		aim_wall = "WallCheck",
+		aim_team = "TeamCheck",
+		aim_friends = "Ignore Friends",
+		aim_smooth = "Smoothness (0 = Snap)",
+		aim_pred = "Prediction (ms)",
+		aim_fov = "FOV Size",
+		aim_show_fov = "Show FOV",
+		aim_rgb_fov = "RGB FOV",
+		aim_autoshoot = "AutoShoot",
+		aim_trigger = "TriggerBot",
+		aim_airshot = "Airshot",
+
+		hud_touch = "Mobile Touch HUD",
+		hud_speedo = "Speed + Top Speed HUD",
+		hud_hide_others = "Hide Other GUIs",
+		hud_chat = "Roblox Chat",
+		hud_plist = "Player List",
+		hud_fps = "Optimize Shadows (FPS)",
+		lang_switch = "Language (Auto / FR / EN)",
+		save_cfg = "Save Config",
+		load_cfg = "Load Config",
+		rebind_msg = "Press a Keyboard key or Gamepad button...",
+		rebind_ok = "Key bound: "
+	}
+}
+
+local Lang = { Mode = "auto", Active = "fr", Listeners = {} }
+
+local function NormLocale(s)
+	if typeof(s) ~= "string" or s == "" then return "fr" end
+	local l = s:lower()
+	return (l:sub(1, 2) == "en") and "en" or "fr"
+end
+
+local function DetectLocale()
+	local res = NormLocale(LocalPlayer.LocaleId)
+	pcall(function()
+		local tr = LocalizationService:GetTranslatorForPlayerAsync(LocalPlayer)
+		if tr and tr.LocaleId and tr.LocaleId ~= "" then
+			res = NormLocale(tr.LocaleId)
+		end
+	end)
+	return res
+end
+
+local function ApplyLang()
+	Lang.Active = (Lang.Mode == "auto") and DetectLocale() or Lang.Mode
+	for _, fn in ipairs(Lang.Listeners) do pcall(fn, Lang.Active) end
+end
+
+local function T(k)
+	local d = Dict[Lang.Active] or Dict.fr
+	return d[k] or Dict.fr[k] or k
+end
+
+local function BindText(fn)
+	table.insert(Lang.Listeners, fn)
+	pcall(fn, Lang.Active)
+end
+
+task.spawn(function()
+	ApplyLang()
+	local ok, tr = pcall(function() return LocalizationService:GetTranslatorForPlayerAsync(LocalPlayer) end)
+	if ok and tr then tr:GetPropertyChangedSignal("LocaleId"):Connect(ApplyLang) end
+end)
+LocalPlayer:GetPropertyChangedSignal("LocaleId"):Connect(ApplyLang)
+
+-- ============================================================================
+-- 2. ÉCRAN DE CHARGEMENT ADAPTATIF PC & MOBILE
+-- ============================================================================
+local function ShowLoader(onDone)
+	local old = PlayerGui:FindFirstChild("ShidoOverdriveLoader")
+	if old then old:Destroy() end
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "ShidoOverdriveLoader"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 130
+	gui.Parent = PlayerGui
+
+	local bg = Instance.new("Frame")
+	bg.Size = UDim2.fromScale(1, 1)
+	bg.BackgroundColor3 = Color3.fromRGB(9, 11, 17)
+	bg.BorderSizePixel = 0
+	bg.Parent = gui
+
+	local card = Instance.new("Frame")
+	card.AnchorPoint = Vector2.new(0.5, 0.5)
+	card.Position = UDim2.fromScale(0.5, 0.5)
+	card.Size = UDim2.new(0.88, 0, 0, 220)
+	card.BackgroundColor3 = Color3.fromRGB(20, 24, 36)
+	card.BorderSizePixel = 0
+	card.Parent = bg
+	Instance.new("UICorner", card).CornerRadius = UDim.new(0, 16)
+
+	local lim = Instance.new("UISizeConstraint")
+	lim.MinSize = Vector2.new(250, 180)
+	lim.MaxSize = Vector2.new(540, 250)
+	lim.Parent = card
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.fromRGB(255, 85, 115)
+	stroke.Thickness = 1.5
+	stroke.Parent = card
+
+	local tLbl = Instance.new("TextLabel")
+	tLbl.Size = UDim2.new(1, -24, 0, 38)
+	tLbl.Position = UDim2.new(0, 12, 0, 16)
+	tLbl.BackgroundTransparency = 1
+	tLbl.Font = Enum.Font.GothamBlack
+	tLbl.TextScaled = true
+	tLbl.TextColor3 = Color3.new(1, 1, 1)
+	tLbl.Text = T("brand")
+	tLbl.Parent = card
+
+	local sLbl = Instance.new("TextLabel")
+	sLbl.Size = UDim2.new(1, -24, 0, 30)
+	sLbl.Position = UDim2.new(0, 12, 0, 56)
+	sLbl.BackgroundTransparency = 1
+	sLbl.Font = Enum.Font.Gotham
+	sLbl.TextScaled = true
+	sLbl.TextColor3 = Color3.fromRGB(170, 180, 210)
+	sLbl.Text = T("load_sub")
+	sLbl.Parent = card
+
+	local track = Instance.new("Frame")
+	track.AnchorPoint = Vector2.new(0.5, 0)
+	track.Position = UDim2.new(0.5, 0, 0, 108)
+	track.Size = UDim2.new(0.84, 0, 0, 14)
+	track.BackgroundColor3 = Color3.fromRGB(34, 40, 58)
+	track.BorderSizePixel = 0
+	track.Parent = card
+	Instance.new("UICorner", track).CornerRadius = UDim.new(1, 0)
+
+	local fill = Instance.new("Frame")
+	fill.Size = UDim2.new(0, 0, 1, 0)
+	fill.BackgroundColor3 = Color3.fromRGB(255, 85, 115)
+	fill.BorderSizePixel = 0
+	fill.Parent = track
+	Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
+
+	local pLbl = Instance.new("TextLabel")
+	pLbl.Size = UDim2.new(1, -24, 0, 22)
+	pLbl.Position = UDim2.new(0, 12, 0, 134)
+	pLbl.BackgroundTransparency = 1
+	pLbl.Font = Enum.Font.GothamMedium
+	pLbl.TextScaled = true
+	pLbl.TextColor3 = Color3.fromRGB(255, 145, 165)
+	pLbl.Text = T("load_1")
+	pLbl.Parent = card
+
+	local infoLbl = Instance.new("TextLabel")
+	infoLbl.Size = UDim2.new(1, -24, 0, 18)
+	infoLbl.Position = UDim2.new(0, 12, 1, -26)
+	infoLbl.BackgroundTransparency = 1
+	infoLbl.Font = Enum.Font.Gotham
+	infoLbl.TextSize = 11
+	infoLbl.TextColor3 = Color3.fromRGB(130, 140, 165)
+	local dev = UserInputService.TouchEnabled and "MOBILE" or (UserInputService.GamepadEnabled and "GAMEPAD" or "PC")
+	infoLbl.Text = dev .. "  •  LOCALE: " .. string.upper(Lang.Active)
+	infoLbl.Parent = card
+
+	local steps = {
+		{ 0.25, "load_1", 0.20 },
+		{ 0.60, "load_2", 0.22 },
+		{ 0.88, "load_3", 0.20 },
+		{ 1.00, "load_4", 0.22 }
+	}
+	for _, st in ipairs(steps) do
+		pLbl.Text = T(st[2])
+		TweenService:Create(fill, TweenInfo.new(0.18), { Size = UDim2.new(st[1], 0, 1, 0) }):Play()
+		task.wait(st[3])
+	end
+
+	TweenService:Create(bg, TweenInfo.new(0.28), { BackgroundTransparency = 1 }):Play()
+	for _, o in ipairs(card:GetDescendants()) do
+		if o:IsA("TextLabel") then TweenService:Create(o, TweenInfo.new(0.2), { TextTransparency = 1 }):Play()
+		elseif o:IsA("Frame") then TweenService:Create(o, TweenInfo.new(0.2), { BackgroundTransparency = 1 }):Play()
+		elseif o:IsA("UIStroke") then TweenService:Create(o, TweenInfo.new(0.2), { Transparency = 1 }):Play() end
+	end
+	task.wait(0.3)
+	gui:Destroy()
+	if onDone then onDone() end
+end
+
+-- ============================================================================
+-- 3. ÉTAT, BINDS & DÉTECTION VÉHICULE
+-- ============================================================================
+local State = {
+	velocityMult = 0.6,
+	velocityMult2 = 0.45,
+	jumpPower = 60,
+	maxMPH = 1200,
+	accelerationMPH = 400,
+	realisticMode = false,
+
+	cruiseEnabled = false,
+	cruiseSpeedMPH = 150,
+
+	driftEnabled = false,
+	driftPower = 2.5,
+
+	stickEnabled = false,
+	stickForce = 95,
+	stickRange = 14,
+	autoAntiFlip = true,
+
+	warpDist = 45,
+	slamPower = 260,
+	zeroGravity = false,
+	magnetEnabled = false,
+	magnetForce = 180,
+	orbitShieldEnabled = false,
+
+	flyEnabled = false,
+	fwfEnabled = false,
+	flySpeed = 2.5,
+	forwardVel = 110,
+	sideVel = 110,
+	vertVel = 70,
+	leanIntensity = 0.35,
+	pitchFollow = true,
+	antiLock = false,
+	gyroP = 8500,
+	gyroD = 350,
+
+	waterDrive = false,
+	ramEnabled = false,
+	ramPower = 200,
+	ramRange = 16,
+	noclipEnabled = false,
+
+	forceThirdPerson = false,
+	thirdPersonZoom = 12,
+	freecamEnabled = false,
+	freecamSpeed = 75,
+	spinBotEnabled = false,
+	spinBotSpeed = 40,
+	customWalkEnabled = false,
+	customWalkSpeed = 36,
+	customJumpEnabled = false,
+	customJumpPower = 85,
+	infiniteJump = false,
+	antiAfk = true,
+
+	espEnabled = true,
+	espGlow = true,
+	espName = true,
+	espHealth = true,
+	espDistance = true,
+	espLookLine = true,
+	espLookLength = 15,
+	espRange = 500000,
+	espTransparency = 0.7,
+	espColor = Color3.fromRGB(255, 170, 60),
+	espVisible = Color3.fromRGB(0, 255, 0),
+	espHidden = Color3.fromRGB(255, 0, 0),
+
+	aimEnabled = false,
+	aimCenterMode = true,
+	aimWallCheck = true,
+	aimTeamCheck = false,
+	aimIgnoreFriends = false,
+	aimTargetPart = "Head",
+	aimSmoothness = 3,
+	aimPrediction = 165,
+	aimFOV = 200,
+	aimShowFOV = true,
+	aimRGBFOV = false,
+	aimFOVColor = Color3.fromRGB(255, 65, 95),
+	aimAutoShoot = false,
+	aimTriggerBot = false,
+	aimAirshot = false,
+
+	topSpeedMPH = 0,
+	showTouchHUD = UserInputService.TouchEnabled,
+	showSpeedo = true,
+	hideOtherGuis = false,
+	shadowOpt = false
+}
+
+local binds = {
+	boost = Enum.KeyCode.ButtonA,
+	accel = Enum.KeyCode.ButtonR2,
+	brake = Enum.KeyCode.ButtonB,
+	stop  = Enum.KeyCode.ButtonX,
+	jump  = Enum.KeyCode.ButtonY,
+	fly   = Enum.KeyCode.ButtonL3,
+	noclip = Enum.KeyCode.ButtonR3,
+
+	pc_boost = Enum.KeyCode.LeftShift,
+	pc_accel = Enum.KeyCode.Z,
+	pc_brake = Enum.KeyCode.S,
+	pc_stop  = Enum.KeyCode.X,
+	pc_jump  = Enum.KeyCode.Space,
+	pc_fly   = Enum.KeyCode.F,
+	pc_noclip = Enum.KeyCode.N
+}
+
+local function MPHtoStuds(mph) return mph / 0.626 end
+
+local function Notify(title, txt, dur)
+	pcall(function()
+		StarterGui:SetCore("SendNotification", { Title = title, Text = txt, Duration = dur or 2 })
+	end)
+end
+
+local function GetSeat()
+	local ch = LocalPlayer.Character
+	if not ch then return nil end
+	local hum = ch:FindFirstChildWhichIsA("Humanoid")
+	return (hum and hum.SeatPart) or nil
+end
+
+local function GetVehicleModel(seat)
+	if not seat then return nil end
+	local ch = LocalPlayer.Character
+	local cur, best = seat.Parent, nil
+	while cur and cur ~= Workspace do
+		if cur:IsA("Model") and cur ~= ch then
+			best = cur
+			if cur.PrimaryPart or cur:FindFirstChildWhichIsA("VehicleSeat", true) then break end
+		end
+		cur = cur.Parent
+	end
+	return best or seat.Parent
+end
+
+local function GetVehicleRoot(seat)
+	if not seat then return nil end
+	local m = GetVehicleModel(seat)
+	if m and m:IsA("Model") and m.PrimaryPart then return m.PrimaryPart end
+	if seat.AssemblyRootPart then return seat.AssemblyRootPart end
+	return seat
+end
+
+local function GetVehicleParts(seat)
+	local out = {}
+	if not seat then return out end
+	local ch = LocalPlayer.Character
+	local m = GetVehicleModel(seat)
+	if m then
+		for _, d in ipairs(m:GetDescendants()) do
+			if d:IsA("BasePart") and not (ch and d:IsDescendantOf(ch)) then
+				table.insert(out, d)
+			end
+		end
+	end
+	if #out == 0 then table.insert(out, seat) end
+	return out
+end
+
+-- ============================================================================
+-- 4. SYSTÈMES VÉHICULE & OVERDRIVE
+-- ============================================================================
+local accelerating = false
+local braking = false
+local flyDirs = {}
+local SetFlyToggleUI = nil
+
+local function Boost()
+	local seat = GetSeat()
+	local root = seat and GetVehicleRoot(seat)
+	if root then
+		root.AssemblyLinearVelocity += root.CFrame.LookVector * (State.velocityMult * 130)
+	end
+end
+
+local function Brake()
+	accelerating = false
+	local seat = GetSeat()
+	local root = seat and GetVehicleRoot(seat)
+	if root then
+		root.AssemblyLinearVelocity *= math.clamp(1 - State.velocityMult2, 0, 1)
+	end
+end
+
+local function Stop()
+	accelerating = false
+	braking = false
+	local seat = GetSeat()
+	if not seat then return end
+	for _, p in ipairs(GetVehicleParts(seat)) do
+		if not p.Anchored then
+			p.AssemblyLinearVelocity = Vector3.zero
+			p.AssemblyAngularVelocity = Vector3.zero
+		end
+	end
+end
+
+local function Jump()
+	local seat = GetSeat()
+	local root = seat and GetVehicleRoot(seat)
+	if root then
+		root.AssemblyLinearVelocity += Vector3.new(0, State.jumpPower, 0)
+	end
+end
+
+local function FlipVehicle()
+	local seat = GetSeat()
+	local root = seat and GetVehicleRoot(seat)
+	if not root then return end
+	local yaw = math.rad(root.Orientation.Y)
+	root.CFrame = CFrame.new(root.Position + Vector3.new(0, 3, 0)) * CFrame.Angles(0, yaw, 0)
+	root.AssemblyLinearVelocity = Vector3.zero
+	root.AssemblyAngularVelocity = Vector3.zero
+end
+
+local doing360 = false
+local function DoCar360()
+	if doing360 then return end
+	local seat = GetSeat()
+	local root = seat and GetVehicleRoot(seat)
+	if not root then return end
+	doing360 = true
+	task.spawn(function()
+		local dur, el = 0.35, 0
+		local rot = root.CFrame - root.CFrame.Position
+		while el < dur and root and root.Parent do
+			local dt = RunService.Heartbeat:Wait()
+			el += dt
+			root.CFrame = CFrame.new(root.Position) * rot * CFrame.Angles(0, math.rad(360 * math.min(el / dur, 1)), 0)
+		end
+		doing360 = false
+	end)
+end
+
+local function WarpDash()
+	local seat = GetSeat()
+	local targetPart = (seat and GetVehicleRoot(seat)) or (LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart"))
+	if not targetPart then return end
+	local dir = (Camera and Camera.CFrame.LookVector) or targetPart.CFrame.LookVector
+	local fwd = Vector3.new(dir.X, 0.08, dir.Z).Unit
+	targetPart.CFrame = targetPart.CFrame + (fwd * State.warpDist)
+	targetPart.AssemblyLinearVelocity = fwd * math.max(targetPart.AssemblyLinearVelocity.Magnitude, State.warpDist * 2.2)
+end
+
+local function GroundSlam()
+	local seat = GetSeat()
+	local root = seat and GetVehicleRoot(seat)
+	if not root then return end
+	root.AssemblyLinearVelocity = Vector3.new(0, -State.slamPower * 0.75, 0)
+	local myModel = GetVehicleModel(seat)
+	for _, obj in ipairs(Workspace:GetDescendants()) do
+		if obj:IsA("BasePart") and not obj.Anchored then
+			local m = obj:FindFirstAncestorOfClass("Model")
+			if m ~= myModel and m ~= LocalPlayer.Character then
+				local d = (obj.Position - root.Position).Magnitude
+				if d <= 28 then
+					local pushDir = (obj.Position - root.Position)
+					if pushDir.Magnitude > 0.1 then
+						obj.AssemblyLinearVelocity += pushDir.Unit * State.slamPower + Vector3.new(0, State.slamPower * 0.65, 0)
+					end
+				end
+			end
+		end
+	end
+end
+
+local function TeleportNearest()
+	local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+	if not myRoot then return end
+	local bestPlr, bestDist = nil, math.huge
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p ~= LocalPlayer and p.Character then
+			local hrp = p.Character:FindFirstChild("HumanoidRootPart")
+			if hrp then
+				local d = (hrp.Position - myRoot.Position).Magnitude
+				if d < bestDist then bestDist = d; bestPlr = p end
+			end
+		end
+	end
+	if not bestPlr or not bestPlr.Character then return end
+	local tRoot = bestPlr.Character:FindFirstChild("HumanoidRootPart")
+	if not tRoot then return end
+	local seat = GetSeat()
+	local vRoot = seat and GetVehicleRoot(seat)
+	if vRoot then
+		vRoot.CFrame = tRoot.CFrame * CFrame.new(0, 4, -8)
+		vRoot.AssemblyLinearVelocity = Vector3.zero
+		vRoot.AssemblyAngularVelocity = Vector3.zero
+	else
+		myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 2, -5)
+	end
+end
+
+local orbitAngle = 0
+local function StepOverdriveSystems(dt)
+	local seat = GetSeat()
+	local root = seat and GetVehicleRoot(seat)
+	local anchor = root or (LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart"))
+	if not anchor then return end
+
+	if State.zeroGravity then
+		local compY = Workspace.Gravity * dt * 0.82
+		anchor.AssemblyLinearVelocity += Vector3.new(0, compY, 0)
+	end
+
+	if State.magnetEnabled then
+		local myModel = seat and GetVehicleModel(seat)
+		for _, vSeat in ipairs(Workspace:GetDescendants()) do
+			if (vSeat:IsA("VehicleSeat") or vSeat:IsA("Seat")) and vSeat ~= seat then
+				if GetVehicleModel(vSeat) ~= myModel then
+					local otherRoot = GetVehicleRoot(vSeat)
+					if otherRoot and not otherRoot.Anchored then
+						local delta = anchor.Position - otherRoot.Position
+						local dist = delta.Magnitude
+						if dist > 4 and dist <= 65 then
+							otherRoot.AssemblyLinearVelocity += delta.Unit * State.magnetForce * dt
+						end
+					end
+				end
+			end
+		end
+	end
+
+	if State.orbitShieldEnabled then
+		orbitAngle += dt * 4.5
+		local myModel = seat and GetVehicleModel(seat)
+		local idx = 0
+		for _, obj in ipairs(Workspace:GetDescendants()) do
+			if obj:IsA("BasePart") and not obj.Anchored and obj.Size.Magnitude < 14 then
+				local m = obj:FindFirstAncestorOfClass("Model")
+				if m ~= myModel and m ~= LocalPlayer.Character and not Players:GetPlayerFromCharacter(m) then
+					local d = (obj.Position - anchor.Position).Magnitude
+					if d <= 26 then
+						idx += 1
+						local ang = orbitAngle + (idx * 1.1)
+						local targetPos = anchor.Position + Vector3.new(math.cos(ang) * 11, 2.5, math.sin(ang) * 11)
+						obj.AssemblyLinearVelocity = (targetPos - obj.Position) * 14
+					end
+				end
+			end
+		end
+	end
+end
+
+-- ============================================================================
+-- 5. FLY, WATER DRIVE, NOCLIP, BÉLIER & FREECAM
+-- ============================================================================
+local VelHandler, GyroHandler = nil, nil
+local seatWatch, unseatWatch = nil, nil
+
+local function StopFlyInstances()
+	if VelHandler then VelHandler:Destroy() VelHandler = nil end
+	if GyroHandler then GyroHandler:Destroy() GyroHandler = nil end
+end
+
+local function EnsureFlyInstances(char)
+	if not char then return end
+	local seat = GetSeat()
+	local target = (seat and GetVehicleRoot(seat)) or char:FindFirstChild("HumanoidRootPart")
+	if not target then return end
+
+	if target:FindFirstChild("ShidoOdVel") then target.ShidoOdVel:Destroy() end
+	if target:FindFirstChild("ShidoOdGyro") then target.ShidoOdGyro:Destroy() end
+
+	local bv = Instance.new("BodyVelocity")
+	bv.Name = "ShidoOdVel"
+	bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+	bv.Velocity = Vector3.zero
+	bv.Parent = target
+	VelHandler = bv
+
+	local bg = Instance.new("BodyGyro")
+	bg.Name = "ShidoOdGyro"
+	bg.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+	bg.P = State.gyroP
+	bg.D = State.gyroD
+	bg.CFrame = target.CFrame
+	bg.Parent = target
+	GyroHandler = bg
+end
+
+local function StepFly()
+	local char = LocalPlayer.Character
+	if not char then return end
+	local seat = GetSeat()
+	if State.flyEnabled and (seat or State.fwfEnabled) then
+		local anchor = (seat and GetVehicleRoot(seat)) or char:FindFirstChild("HumanoidRootPart")
+		if not anchor then return end
+		if not VelHandler or not GyroHandler or VelHandler.Parent ~= anchor then EnsureFlyInstances(char) end
+		if not VelHandler or not GyroHandler then return end
+
+		GyroHandler.P = State.gyroP
+		GyroHandler.D = State.gyroD
+
+		local look = Camera and Camera.CFrame.LookVector or anchor.CFrame.LookVector
+		local right = Camera and Camera.CFrame.RightVector or anchor.CFrame.RightVector
+		local fwd = State.pitchFollow and look or Vector3.new(look.X, 0, look.Z).Unit
+		if fwd ~= fwd then fwd = Vector3.new(0, 0, -1) end
+
+		local move = Vector3.zero
+		local bank = 0
+		for _, d in ipairs(flyDirs) do
+			if d == "forward" then move += fwd * State.forwardVel
+			elseif d == "backward" then move += -fwd * State.forwardVel
+			elseif d == "left" then move += -right * State.sideVel; bank -= 1
+			elseif d == "right" then move += right * State.sideVel; bank += 1
+			elseif d == "up" then move += Vector3.new(0, State.vertVel, 0)
+			elseif d == "down" then move += Vector3.new(0, -State.vertVel, 0)
+			end
+		end
+
+		local stick = Vector2.zero
+		pcall(function()
+			local cm = require(LocalPlayer.PlayerScripts:WaitForChild("PlayerModule"):WaitForChild("ControlModule"))
+			stick = cm:GetMoveVector()
+		end)
+		if stick.Magnitude > 0.02 then
+			move += (fwd * (-stick.Z) * State.forwardVel * 1.4) + (right * stick.X * State.sideVel * 1.4)
+			bank += stick.X
+		end
+
+		VelHandler.Velocity = (move.Magnitude > 0.01) and (move * State.flySpeed) or Vector3.zero
+		if not State.antiLock then
+			local targetLook = (move.Magnitude > 0.05) and move.Unit or fwd
+			local baseCF = CFrame.lookAt(anchor.Position, anchor.Position + targetLook, Vector3.new(0, 1, 0))
+			GyroHandler.CFrame = baseCF * CFrame.Angles(0, 0, math.clamp(-bank * State.leanIntensity, -0.55, 0.55))
+		end
+	elseif VelHandler then
+		VelHandler.Velocity = Vector3.zero
+	end
+end
+
+local waterPart = nil
+local function StepWaterDrive()
+	if not State.waterDrive then
+		if waterPart then waterPart:Destroy() waterPart = nil end
+		return
+	end
+	local seat = GetSeat()
+	local part = (seat and GetVehicleRoot(seat)) or (LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart"))
+	if not part then return end
+	local pos = part.Position
+	local terrain = Workspace:FindFirstChildOfClass("Terrain")
+	local onWater, surfY = false, pos.Y - 3.5
+
+	if terrain then
+		local reg = Region3.new(pos - Vector3.new(4, 12, 4), pos + Vector3.new(4, 2, 4)):ExpandToGrid(4)
+		local ok, mats = pcall(function() return terrain:ReadVoxels(reg, 4) end)
+		if ok and mats then
+			for x = 1, mats.Size.X do
+				for y = 1, mats.Size.Y do
+					for z = 1, mats.Size.Z do
+						if mats[x][y][z] == Enum.Material.Water then
+							onWater = true
+							surfY = reg.CFrame.Position.Y - (reg.Size.Y / 2) + (y * 4)
+						end
+					end
+				end
+			end
+		end
+	end
+
+	if not onWater then
+		local rp = RaycastParams.new()
+		rp.FilterDescendantsInstances = GetVehicleParts(seat)
+		if LocalPlayer.Character then table.insert(rp.FilterDescendantsInstances, LocalPlayer.Character) end
+		rp.FilterType = Enum.RaycastFilterType.Exclude
+		local hit = Workspace:Raycast(pos, Vector3.new(0, -15, 0), rp)
+		if hit and hit.Instance and (hit.Material == Enum.Material.Water or hit.Instance.Name:lower():find("water") or hit.Instance.Name:lower():find("ocean")) then
+			onWater = true
+			surfY = hit.Position.Y
+		end
+	end
+
+	if onWater then
+		if not waterPart or not waterPart.Parent then
+			waterPart = Instance.new("Part")
+			waterPart.Name = "ShidoWaterDeck"
+			waterPart.Anchored = true
+			waterPart.CanCollide = true
+			waterPart.Transparency = 1
+			waterPart.Size = Vector3.new(38, 1.5, 38)
+			waterPart.Parent = Workspace
+		end
+		waterPart.Position = Vector3.new(pos.X, surfY - 0.5, pos.Z)
+	elseif waterPart then
+		waterPart.Position = Vector3.new(0, -5000, 0)
+	end
+end
+
+local savedCollide = {}
+local function StepNoclip()
+	local seat = GetSeat()
+	if seat then
+		for _, p in ipairs(GetVehicleParts(seat)) do
+			if savedCollide[p] == nil then savedCollide[p] = p.CanCollide end
+			p.CanCollide = false
+		end
+	end
+	local char = LocalPlayer.Character
+	if char then
+		for _, p in ipairs(char:GetDescendants()) do
+			if p:IsA("BasePart") then
+				if savedCollide[p] == nil then savedCollide[p] = p.CanCollide end
+				p.CanCollide = false
+			end
+		end
+	end
+end
+
+local function RestoreNoclip()
+	for p, oldVal in pairs(savedCollide) do
+		if p and p.Parent then p.CanCollide = oldVal end
+	end
+	table.clear(savedCollide)
+end
+
+local function StepRam()
+	local mySeat = GetSeat()
+	local myRoot = mySeat and GetVehicleRoot(mySeat)
+	if not myRoot then return end
+	local myModel = GetVehicleModel(mySeat)
+	for _, obj in ipairs(Workspace:GetDescendants()) do
+		if (obj:IsA("VehicleSeat") or obj:IsA("Seat")) and obj ~= mySeat then
+			if GetVehicleModel(obj) ~= myModel and (myRoot.Position - obj.Position).Magnitude <= State.ramRange then
+				for _, pt in ipairs(GetVehicleParts(obj)) do
+					if not pt.Anchored then
+						pt.AssemblyLinearVelocity = Vector3.new(
+							math.random(-State.ramPower, State.ramPower),
+							State.ramPower * 1.5,
+							math.random(-State.ramPower, State.ramPower)
+						)
+						pt.AssemblyAngularVelocity = Vector3.new(State.ramPower, State.ramPower, State.ramPower)
+					end
+				end
+			end
+		end
+	end
+end
+
+local freecamCF = nil
+local function SetFreecam(en)
+	State.freecamEnabled = en
+	if en then
+		freecamCF = Camera.CFrame
+		Camera.CameraType = Enum.CameraType.Scriptable
+	else
+		Camera.CameraType = Enum.CameraType.Custom
+		freecamCF = nil
+	end
+end
+
+-- ============================================================================
+-- 6. ESP & AIMBOT
+-- ============================================================================
+local ESPMap = {}
+
+local function ClearESP(char)
+	local e = ESPMap[char]
+	if e and e.Folder then e.Folder:Destroy() end
+	ESPMap[char] = nil
+end
+
+local function IsVisibleFromCam(targetChar, targetPart)
+	if not LocalPlayer.Character or not Camera then return false end
+	local origin = Camera.CFrame.Position
+	local dir = targetPart.Position - origin
+	local rp = RaycastParams.new()
+	rp.FilterDescendantsInstances = { LocalPlayer.Character, targetChar }
+	rp.FilterType = Enum.RaycastFilterType.Exclude
+	rp.IgnoreWater = true
+	return not Workspace:Raycast(origin, dir, rp)
+end
+
+local function BuildESP(char, plr)
+	if not char or char:FindFirstChild("ShidoOdESP") then return end
+	local folder = Instance.new("Folder")
+	folder.Name = "ShidoOdESP"
+	folder.Parent = char
+
+	local hl = Instance.new("Highlight")
+	hl.Adornee = char
+	hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+	hl.Parent = folder
+
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.new(0, 190, 0, 72)
+	bb.StudsOffset = Vector3.new(0, 3, 0)
+	bb.AlwaysOnTop = true
+	bb.Parent = folder
+
+	local function makeText(yS, hS, bold)
+		local l = Instance.new("TextLabel")
+		l.Position = UDim2.new(0, 0, yS, 0)
+		l.Size = UDim2.new(1, 0, hS, 0)
+		l.BackgroundTransparency = 1
+		l.Font = bold and Enum.Font.GothamBold or Enum.Font.Gotham
+		l.TextScaled = true
+		l.TextStrokeTransparency = 0.15
+		l.Parent = bb
+		return l
+	end
+
+	local nameL = makeText(0, 0.36, true)
+	local hpL = makeText(0.36, 0.32, false)
+	local distL = makeText(0.68, 0.32, false)
+
+	local lookF = Instance.new("Folder")
+	lookF.Name = "LookDots"
+	lookF.Parent = folder
+	for i = 1, State.espLookLength do
+		local pt = Instance.new("Part")
+		pt.Anchored = true
+		pt.CanCollide = false
+		pt.CanTouch = false
+		pt.CanQuery = false
+		pt.Material = Enum.Material.Neon
+		pt.Shape = Enum.PartType.Ball
+		pt.Size = Vector3.new(0.15, 0.15, 0.15)
+		pt.Parent = lookF
+	end
+
+	ESPMap[char] = {
+		Player = plr, Folder = folder, Highlight = hl, Billboard = bb,
+		NameLabel = nameL, HealthLabel = hpL, DistanceLabel = distL, LookFolder = lookF
+	}
+end
+
+local function UpdateESP(char)
+	local d = ESPMap[char]
+	if not d or not d.Player then return end
+	local root = char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Head")
+	local col = State.espColor
+	if State.espEnabled and root then
+		col = IsVisibleFromCam(char, root) and State.espVisible or State.espHidden
+	end
+
+	if not State.espEnabled or not root then
+		d.Highlight.Enabled = false
+		d.Billboard.Enabled = false
+		for _, pt in ipairs(d.LookFolder:GetChildren()) do
+			if pt:IsA("BasePart") then pt.Transparency = 1 end
+		end
+		return
+	end
+
+	local myRoot = LocalPlayer.Character and (LocalPlayer.Character:FindFirstChild("HumanoidRootPart") or LocalPlayer.Character:FindFirstChild("Head"))
+	local dist = myRoot and (root.Position - myRoot.Position).Magnitude or 0
+	if dist > State.espRange then
+		d.Highlight.Enabled = false
+		d.Billboard.Enabled = false
+		return
+	end
+
+	d.Highlight.Enabled = State.espGlow
+	d.Highlight.FillColor = col
+	d.Highlight.OutlineColor = col
+	d.Highlight.FillTransparency = State.espTransparency
+
+	d.Billboard.Enabled = true
+	d.Billboard.Adornee = root
+
+	d.NameLabel.Visible = State.espName
+	d.NameLabel.Text = d.Player.Name
+	d.NameLabel.TextColor3 = col
+
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if hum then
+		local ratio = math.clamp(hum.Health / math.max(hum.MaxHealth, 1), 0, 1)
+		d.HealthLabel.Visible = State.espHealth
+		d.HealthLabel.Text = "HP: " .. math.floor(hum.Health) .. "/" .. math.floor(hum.MaxHealth)
+		d.HealthLabel.TextColor3 = Color3.new(1 - ratio, ratio, 0)
+	else
+		d.HealthLabel.Visible = false
+	end
+
+	d.DistanceLabel.Visible = State.espDistance
+	d.DistanceLabel.Text = math.floor(dist) .. "m"
+	d.DistanceLabel.TextColor3 = col
+
+	local head = char:FindFirstChild("Head")
+	for i, pt in ipairs(d.LookFolder:GetChildren()) do
+		if pt:IsA("BasePart") then
+			if not State.espLookLine or not head then
+				pt.Transparency = 1
+			else
+				local dir = (hum and hum.MoveDirection.Magnitude > 0.1 and hum.MoveDirection.Unit) or head.CFrame.LookVector
+				pt.Position = head.Position + (dir * (i * 1.5))
+				local fade = (i - 1) / math.max(State.espLookLength - 1, 1)
+				pt.Transparency = 0.25 + (fade * 0.7)
+				local sc = 1 - (fade * 0.5)
+				pt.Size = Vector3.new(0.15 * sc, 0.15 * sc, 0.15 * sc)
+				pt.Color = State.espColor
+			end
+		end
+	end
+end
+
+local function HookESP(plr)
+	if plr == LocalPlayer then return end
+	local function onAdded(char)
+		if char:WaitForChild("Humanoid", 5) then
+			task.wait(0.1)
+			BuildESP(char, plr)
+		end
+	end
+	if plr.Character then task.spawn(onAdded, plr.Character) end
+	plr.CharacterAdded:Connect(onAdded)
+	plr.CharacterRemoving:Connect(ClearESP)
+end
+
+for _, p in ipairs(Players:GetPlayers()) do HookESP(p) end
+Players.PlayerAdded:Connect(HookESP)
+Players.PlayerRemoving:Connect(function(p) if p.Character then ClearESP(p.Character) end end)
+
+local mouse = LocalPlayer:GetMouse()
+local fovCircle = Drawing.new("Circle")
+fovCircle.Visible = false
+fovCircle.Thickness = 2
+fovCircle.NumSides = 64
+fovCircle.Filled = false
+
+local function GetAimTarget()
+	local best, bestScore = nil, math.huge
+	local center = State.aimCenterMode
+		and Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
+		or Vector2.new(mouse.X, mouse.Y)
+
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer and plr.Character then
+			local hum = plr.Character:FindFirstChildOfClass("Humanoid")
+			if hum and hum.Health > 0 then
+				if State.aimIgnoreFriends and plr:IsFriendsWith(LocalPlayer.UserId) then continue end
+				if State.aimTeamCheck and plr.Team == LocalPlayer.Team then continue end
+
+				local part = plr.Character:FindFirstChild(State.aimTargetPart)
+					or plr.Character:FindFirstChild("Head")
+					or plr.Character:FindFirstChild("HumanoidRootPart")
+				if part then
+					local sp, onScreen = Camera:WorldToScreenPoint(part.Position)
+					if onScreen then
+						local d2 = (center - Vector2.new(sp.X, sp.Y)).Magnitude
+						if d2 <= State.aimFOV then
+							if State.aimWallCheck and not IsVisibleFromCam(plr.Character, part) then continue end
+							local sc = d2 + (hum.Health * 0.15)
+							if sc < bestScore then
+								bestScore = sc
+								best = { Part = part, Humanoid = hum, ScreenPos = sp }
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	return best
+end
+
+-- ============================================================================
+-- 7. BOUCLES PRINCIPALES
+-- ============================================================================
+RunService.Heartbeat:Connect(function(dt)
+	StepOverdriveSystems(dt)
+
+	local seat = GetSeat()
+	local root = seat and GetVehicleRoot(seat)
+	if root then
+		local mphNow = math.floor(root.AssemblyLinearVelocity.Magnitude * 0.626)
+		if mphNow > State.topSpeedMPH then State.topSpeedMPH = mphNow end
+
+		if braking then
+			root.AssemblyLinearVelocity *= math.clamp(1 - (State.velocityMult2 * 2.5 * dt), 0.1, 1)
+		end
+
+		if accelerating then
+			local fwd = root.CFrame.LookVector
+			if State.realisticMode then
+				root.AssemblyLinearVelocity += fwd * (State.accelerationMPH * dt / 2)
+			else
+				local targetS = MPHtoStuds(State.maxMPH)
+				local accelS = MPHtoStuds(State.accelerationMPH)
+				local v = root.AssemblyLinearVelocity
+				local nextS = math.min(v:Dot(fwd) + accelS * dt, targetS)
+				root.AssemblyLinearVelocity = Vector3.new(fwd.X * nextS, v.Y, fwd.Z * nextS)
+			end
+		end
+
+		if State.cruiseEnabled and not accelerating and not braking then
+			local st = MPHtoStuds(State.cruiseSpeedMPH)
+			local f = root.CFrame.LookVector
+			local v = root.AssemblyLinearVelocity
+			root.AssemblyLinearVelocity = Vector3.new(f.X * st, v.Y, f.Z * st)
+		end
+
+		if State.stickEnabled then
+			local rp = RaycastParams.new()
+			rp.FilterDescendantsInstances = GetVehicleParts(seat)
+			if LocalPlayer.Character then table.insert(rp.FilterDescendantsInstances, LocalPlayer.Character) end
+			rp.FilterType = Enum.RaycastFilterType.Exclude
+			if Workspace:Raycast(root.Position, Vector3.new(0, -State.stickRange, 0), rp) then
+				root.AssemblyLinearVelocity += Vector3.new(0, -State.stickForce * 0.25, 0)
+			end
+		end
+
+		if State.driftEnabled and seat:IsA("VehicleSeat") then
+			local steer = seat.SteerFloat
+			if math.abs(steer) > 0.05 then
+				local fSpd = root.AssemblyLinearVelocity:Dot(root.CFrame.LookVector)
+				if math.abs(fSpd) > 8 then
+					local sign = (fSpd >= 0) and -1 or 1
+					root.AssemblyAngularVelocity += Vector3.new(0, steer * State.driftPower * sign * dt * 20, 0)
+				end
+			end
+		end
+
+		if State.autoAntiFlip and not State.flyEnabled then
+			if root.CFrame.UpVector:Dot(Vector3.new(0, 1, 0)) < 0.32 then
+				local yaw = math.rad(root.Orientation.Y)
+				root.CFrame = root.CFrame:Lerp(CFrame.new(root.Position) * CFrame.Angles(0, yaw, 0), math.clamp(dt * 8, 0, 1))
+			end
+		end
+	end
+
+	if State.noclipEnabled then StepNoclip() end
+	if State.ramEnabled then StepRam() end
+	if State.waterDrive then StepWaterDrive() end
+
+	local char = LocalPlayer.Character
+	if char then
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		local hrp = char:FindFirstChild("HumanoidRootPart")
+		if hum then
+			if State.customWalkEnabled then hum.WalkSpeed = State.customWalkSpeed end
+			if State.customJumpEnabled then
+				hum.UseJumpPower = true
+				hum.JumpPower = State.customJumpPower
+			end
+		end
+		if State.spinBotEnabled and hrp and (not hum or not hum.SeatPart) then
+			hrp.CFrame *= CFrame.Angles(0, math.rad(State.spinBotSpeed * 360 * dt), 0)
+		end
+	end
+
+	if State.forceThirdPerson then
+		LocalPlayer.CameraMode = Enum.CameraMode.Classic
+		if LocalPlayer.CameraMinZoomDistance < State.thirdPersonZoom then
+			LocalPlayer.CameraMinZoomDistance = State.thirdPersonZoom
+		end
+		if LocalPlayer.CameraMaxZoomDistance < State.thirdPersonZoom + 20 then
+			LocalPlayer.CameraMaxZoomDistance = State.thirdPersonZoom + 20
+		end
+	end
+
+	for ch in pairs(ESPMap) do
+		if ch and ch.Parent then UpdateESP(ch) else ClearESP(ch) end
+	end
+end)
+
+RunService.RenderStepped:Connect(function(dt)
+	StepFly()
+
+	if State.freecamEnabled and freecamCF then
+		local mv = Vector3.zero
+		local look = freecamCF.LookVector
+		local right = freecamCF.RightVector
+		local up = Vector3.new(0, 1, 0)
+		for _, d in ipairs(flyDirs) do
+			if d == "forward" then mv += look
+			elseif d == "backward" then mv -= look
+			elseif d == "left" then mv -= right
+			elseif d == "right" then mv += right
+			elseif d == "up" then mv += up
+			elseif d == "down" then mv -= up
+			end
+		end
+		local stick = Vector2.zero
+		pcall(function()
+			local cm = require(LocalPlayer.PlayerScripts:WaitForChild("PlayerModule"):WaitForChild("ControlModule"))
+			stick = cm:GetMoveVector()
+		end)
+		mv += (look * (-stick.Z)) + (right * stick.X)
+		if mv.Magnitude > 0.01 then
+			freecamCF += mv.Unit * State.freecamSpeed * dt
+		end
+		Camera.CFrame = freecamCF
+	end
+
+	fovCircle.Radius = State.aimFOV
+	fovCircle.Visible = State.aimShowFOV
+	fovCircle.Position = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
+	fovCircle.Color = State.aimRGBFOV and Color3.fromHSV((tick() % 4) / 4, 1, 1) or State.aimFOVColor
+
+	if State.aimEnabled then
+		local tgt = GetAimTarget()
+		if tgt then
+			local pos = tgt.Part.Position
+			if State.aimPrediction > 0 and tgt.Part.Parent then
+				local r = tgt.Part.Parent:FindFirstChild("HumanoidRootPart")
+				if r then pos += r.AssemblyLinearVelocity * (State.aimPrediction / 1000) end
+			end
+			if State.aimAirshot and tgt.Humanoid and tgt.Humanoid.FloorMaterial == Enum.Material.Air then
+				pos += Vector3.new(0, 2, 0)
+			end
+			local targetCF = CFrame.new(Camera.CFrame.Position, pos)
+			if State.aimSmoothness <= 0 then
+				Camera.CFrame = targetCF
+			else
+				Camera.CFrame = Camera.CFrame:Lerp(targetCF, 1 / State.aimSmoothness)
+			end
+
+			if State.aimAutoShoot or (State.aimTriggerBot and (Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2) - Vector2.new(tgt.ScreenPos.X, tgt.ScreenPos.Y)).Magnitude < 50) then
+				local tool = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Tool")
+				if tool then pcall(function() tool:Activate() end) end
+			end
+		end
+	end
+end)
+
+UserInputService.JumpRequest:Connect(function()
+	if not State.infiniteJump then return end
+	local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+	if hum and not hum.SeatPart then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
+end)
+
+LocalPlayer.Idled:Connect(function()
+	if not State.antiAfk then return end
+	pcall(function()
+		local vu = game:GetService("VirtualUser")
+		vu:CaptureController()
+		vu:ClickButton2(Vector2.zero)
+	end)
+end)
+
+-- ============================================================================
+-- 8. MENU À ONGLETS & HUD TACTILE
+-- ============================================================================
+local pendingBind = nil
+local bindButtons = {}
+
+local function BuildUI()
+	for _, n in ipairs({ "ShidoOverdriveUI", "ShidoApexMenu", "ShidoMenuGUI", "Rayfield" }) do
+		local old = PlayerGui:FindFirstChild(n)
+		if old then old:Destroy() end
+	end
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "ShidoOverdriveUI"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 75
+	gui.Parent = PlayerGui
+
+	local openBtn = Instance.new("TextButton")
+	openBtn.Name = "OpenMenuBtn"
+	openBtn.Size = UDim2.new(0, 116, 0, 34)
+	openBtn.Position = UDim2.new(0, 14, 0, 14)
+	openBtn.BackgroundColor3 = Color3.fromRGB(28, 33, 48)
+	openBtn.TextColor3 = Color3.new(1, 1, 1)
+	openBtn.Font = Enum.Font.GothamBold
+	openBtn.TextSize = 12
+	openBtn.Text = "SHIDOOOO"
+	openBtn.Parent = gui
+	Instance.new("UICorner", openBtn).CornerRadius = UDim.new(0, 8)
+	Instance.new("UIStroke", openBtn).Color = Color3.fromRGB(255, 85, 115)
+
+	local win = Instance.new("Frame")
+	win.Name = "Window"
+	win.AnchorPoint = Vector2.new(0.5, 0.5)
+	win.Position = UDim2.fromScale(0.5, 0.5)
+	win.Size = UDim2.new(0.86, 0, 0.78, 0)
+	win.BackgroundColor3 = Color3.fromRGB(16, 20, 29)
+	win.BorderSizePixel = 0
+	win.Parent = gui
+	Instance.new("UICorner", win).CornerRadius = UDim.new(0, 14)
+
+	local lim = Instance.new("UISizeConstraint")
+	lim.MinSize = Vector2.new(300, 270)
+	lim.MaxSize = Vector2.new(800, 540)
+	lim.Parent = win
+
+	local wStroke = Instance.new("UIStroke")
+	wStroke.Color = Color3.fromRGB(55, 65, 92)
+	wStroke.Thickness = 1.2
+	wStroke.Parent = win
+
+	openBtn.MouseButton1Click:Connect(function() win.Visible = not win.Visible end)
+
+	local top = Instance.new("Frame")
+	top.Size = UDim2.new(1, 0, 0, 44)
+	top.BackgroundColor3 = Color3.fromRGB(22, 27, 40)
+	top.BorderSizePixel = 0
+	top.Parent = win
+	Instance.new("UICorner", top).CornerRadius = UDim.new(0, 14)
+
+	local title = Instance.new("TextLabel")
+	title.Size = UDim2.new(0.55, -14, 1, 0)
+	title.Position = UDim2.new(0, 14, 0, 0)
+	title.BackgroundTransparency = 1
+	title.Font = Enum.Font.GothamBlack
+	title.TextSize = 14
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.TextColor3 = Color3.new(1, 1, 1)
+	title.Parent = top
+	BindText(function() title.Text = T("brand") .. " [" .. string.upper(Lang.Active) .. "]" end)
+
+	local search = Instance.new("TextBox")
+	search.Size = UDim2.new(0.32, 0, 0, 28)
+	search.Position = UDim2.new(0.60, 0, 0.5, -14)
+	search.BackgroundColor3 = Color3.fromRGB(32, 39, 56)
+	search.TextColor3 = Color3.new(1, 1, 1)
+	search.PlaceholderColor3 = Color3.fromRGB(150, 160, 185)
+	search.Font = Enum.Font.Gotham
+	search.TextSize = 12
+	search.Text = ""
+	search.ClearTextOnFocus = false
+	search.Parent = top
+	Instance.new("UICorner", search).CornerRadius = UDim.new(0, 7)
+	BindText(function() search.PlaceholderText = T("search_ph") end)
+
+	local close = Instance.new("TextButton")
+	close.Size = UDim2.new(0, 30, 0, 28)
+	close.Position = UDim2.new(1, -38, 0.5, -14)
+	close.BackgroundColor3 = Color3.fromRGB(185, 48, 58)
+	close.TextColor3 = Color3.new(1, 1, 1)
+	close.Font = Enum.Font.GothamBold
+	close.TextSize = 13
+	close.Text = "X"
+	close.Parent = top
+	Instance.new("UICorner", close).CornerRadius = UDim.new(0, 7)
+	close.MouseButton1Click:Connect(function() win.Visible = false end)
+
+	local body = Instance.new("Frame")
+	body.Size = UDim2.new(1, 0, 1, -44)
+	body.Position = UDim2.new(0, 0, 0, 44)
+	body.BackgroundTransparency = 1
+	body.Parent = win
+
+	local narrow = Camera.ViewportSize.X < 660
+	local navW = narrow and 108 or 158
+
+	local nav = Instance.new("ScrollingFrame")
+	nav.Size = UDim2.new(0, navW, 1, -12)
+	nav.Position = UDim2.new(0, 8, 0, 6)
+	nav.BackgroundColor3 = Color3.fromRGB(20, 25, 36)
+	nav.ScrollBarThickness = 3
+	nav.BorderSizePixel = 0
+	nav.Parent = body
+	Instance.new("UICorner", nav).CornerRadius = UDim.new(0, 10)
+
+	local navLay = Instance.new("UIListLayout")
+	navLay.Padding = UDim.new(0, 6)
+	navLay.Parent = nav
+
+	local navPad = Instance.new("UIPadding")
+	navPad.PaddingTop = UDim.new(0, 6)
+	navPad.PaddingLeft = UDim.new(0, 6)
+	navPad.PaddingRight = UDim.new(0, 6)
+	navPad.Parent = nav
+
+	local stage = Instance.new("Frame")
+	stage.Size = UDim2.new(1, -(navW + 22), 1, -12)
+	stage.Position = UDim2.new(0, navW + 14, 0, 6)
+	stage.BackgroundTransparency = 1
+	stage.Parent = body
+
+	local pages, navBtns = {}, {}
+	local activePage = nil
+
+	local function filterPage()
+		if not activePage then return end
+		local q = search.Text:lower():gsub("^%s+", ""):gsub("%s+$", "")
+		for _, ch in ipairs(activePage:GetChildren()) do
+			if ch:IsA("GuiObject") and ch.Name == "Item" then
+				ch.Visible = (q == "") or ((ch:GetAttribute("Label") or ""):lower():find(q, 1, true) ~= nil)
+			end
+		end
+	end
+	search:GetPropertyChangedSignal("Text"):Connect(filterPage)
+
+	local function NewTab(tabKey)
+		local page = Instance.new("ScrollingFrame")
+		page.Size = UDim2.fromScale(1, 1)
+		page.BackgroundColor3 = Color3.fromRGB(20, 25, 36)
+		page.ScrollBarThickness = 4
+		page.BorderSizePixel = 0
+		page.Visible = false
+		page.Parent = stage
+		Instance.new("UICorner", page).CornerRadius = UDim.new(0, 10)
+
+		local lay = Instance.new("UIListLayout")
+		lay.Padding = UDim.new(0, 7)
+		lay.Parent = page
+
+		local pad = Instance.new("UIPadding")
+		pad.PaddingTop = UDim.new(0, 8)
+		pad.PaddingBottom = UDim.new(0, 14)
+		pad.PaddingLeft = UDim.new(0, 8)
+		pad.PaddingRight = UDim.new(0, 8)
+		pad.Parent = page
+
+		lay:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+			page.CanvasSize = UDim2.new(0, 0, 0, lay.AbsoluteContentSize.Y + 24)
+		end)
+
+		local btn = Instance.new("TextButton")
+		btn.Size = UDim2.new(1, 0, 0, 36)
+		btn.BackgroundColor3 = Color3.fromRGB(28, 34, 48)
+		btn.TextColor3 = Color3.fromRGB(190, 200, 225)
+		btn.Font = Enum.Font.GothamBold
+		btn.TextSize = narrow and 11 or 13
+		btn.Parent = nav
+		Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+		BindText(function() btn.Text = T(tabKey) end)
+
+		btn.MouseButton1Click:Connect(function()
+			if activePage then activePage.Visible = false end
+			for _, b in ipairs(navBtns) do
+				b.BackgroundColor3 = Color3.fromRGB(28, 34, 48)
+				b.TextColor3 = Color3.fromRGB(190, 200, 225)
+			end
+			page.Visible = true
+			activePage = page
+			btn.BackgroundColor3 = Color3.fromRGB(225, 70, 105)
+			btn.TextColor3 = Color3.new(1, 1, 1)
+			filterPage()
+		end)
+
+		table.insert(pages, page)
+		table.insert(navBtns, btn)
+		if not activePage then
+			page.Visible = true
+			activePage = page
+			btn.BackgroundColor3 = Color3.fromRGB(225, 70, 105)
+			btn.TextColor3 = Color3.new(1, 1, 1)
+		end
+
+		local function Section(k)
+			local l = Instance.new("TextLabel")
+			l.Size = UDim2.new(1, 0, 0, 22)
+			l.BackgroundTransparency = 1
+			l.Font = Enum.Font.GothamBold
+			l.TextSize = 12
+			l.TextXAlignment = Enum.TextXAlignment.Left
+			l.TextColor3 = Color3.fromRGB(255, 130, 155)
+			l.Parent = page
+			BindText(function() l.Text = "▸ " .. T(k) end)
+		end
+
+		local function Toggle(k, initV, cb)
+			local val = initV
+			local row = Instance.new("TextButton")
+			row.Name = "Item"
+			row.Size = UDim2.new(1, 0, 0, 36)
+			row.BackgroundColor3 = Color3.fromRGB(30, 36, 52)
+			row.Text = ""
+			row.AutoButtonColor = false
+			row.Parent = page
+			Instance.new("UICorner", row).CornerRadius = UDim.new(0, 8)
+
+			local lbl = Instance.new("TextLabel")
+			lbl.Size = UDim2.new(0.74, -10, 1, 0)
+			lbl.Position = UDim2.new(0, 10, 0, 0)
+			lbl.BackgroundTransparency = 1
+			lbl.Font = Enum.Font.GothamMedium
+			lbl.TextSize = 12
+			lbl.TextXAlignment = Enum.TextXAlignment.Left
+			lbl.TextColor3 = Color3.new(1, 1, 1)
+			lbl.Parent = row
+
+			local pill = Instance.new("Frame")
+			pill.Size = UDim2.new(0, 44, 0, 22)
+			pill.Position = UDim2.new(1, -54, 0.5, -11)
+			pill.BackgroundColor3 = val and Color3.fromRGB(45, 185, 95) or Color3.fromRGB(68, 76, 96)
+			pill.Parent = row
+			Instance.new("UICorner", pill).CornerRadius = UDim.new(1, 0)
+
+			local knob = Instance.new("Frame")
+			knob.Size = UDim2.new(0, 18, 0, 18)
+			knob.Position = val and UDim2.new(1, -20, 0.5, -9) or UDim2.new(0, 2, 0.5, -9)
+			knob.BackgroundColor3 = Color3.new(1, 1, 1)
+			knob.Parent = pill
+			Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
+
+			BindText(function()
+				lbl.Text = T(k)
+				row:SetAttribute("Label", lbl.Text)
+			end)
+
+			local function apply(nv, fire)
+				val = nv
+				pill.BackgroundColor3 = val and Color3.fromRGB(45, 185, 95) or Color3.fromRGB(68, 76, 96)
+				knob.Position = val and UDim2.new(1, -20, 0.5, -9) or UDim2.new(0, 2, 0.5, -9)
+				if fire and cb then cb(val) end
+			end
+			row.MouseButton1Click:Connect(function() apply(not val, true) end)
+			return { Set = function(_, v) apply(v, true) end }
+		end
+
+		local function Slider(k, minV, maxV, step, suffix, initV, cb)
+			local val = initV
+			local box = Instance.new("Frame")
+			box.Name = "Item"
+			box.Size = UDim2.new(1, 0, 0, 46)
+			box.BackgroundColor3 = Color3.fromRGB(30, 36, 52)
+			box.Parent = page
+			Instance.new("UICorner", box).CornerRadius = UDim.new(0, 8)
+
+			local lbl = Instance.new("TextLabel")
+			lbl.Size = UDim2.new(1, -16, 0, 18)
+			lbl.Position = UDim2.new(0, 8, 0, 4)
+			lbl.BackgroundTransparency = 1
+			lbl.Font = Enum.Font.GothamMedium
+			lbl.TextSize = 12
+			lbl.TextXAlignment = Enum.TextXAlignment.Left
+			lbl.TextColor3 = Color3.new(1, 1, 1)
+			lbl.Parent = box
+
+			local track = Instance.new("TextButton")
+			track.Size = UDim2.new(1, -20, 0, 12)
+			track.Position = UDim2.new(0, 10, 0, 27)
+			track.BackgroundColor3 = Color3.fromRGB(50, 58, 78)
+			track.Text = ""
+			track.AutoButtonColor = false
+			track.Parent = box
+			Instance.new("UICorner", track).CornerRadius = UDim.new(1, 0)
+
+			local fill = Instance.new("Frame")
+			fill.Size = UDim2.new(math.clamp((val - minV) / math.max(maxV - minV, 1), 0, 1), 0, 1, 0)
+			fill.BackgroundColor3 = Color3.fromRGB(255, 85, 115)
+			fill.Parent = track
+			Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
+
+			local function upd()
+				lbl.Text = T(k) .. " : " .. tostring(val) .. (suffix or "")
+				box:SetAttribute("Label", lbl.Text)
+			end
+			BindText(upd)
+
+			local drag = false
+			local function setFromInp(inp)
+				local rel = math.clamp((inp.Position.X - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1), 0, 1)
+				local raw = minV + rel * (maxV - minV)
+				val = math.clamp(math.floor((raw / step) + 0.5) * step, minV, maxV)
+				fill.Size = UDim2.new((val - minV) / math.max(maxV - minV, 1), 0, 1, 0)
+				upd()
+				if cb then cb(val) end
+			end
+
+			track.InputBegan:Connect(function(inp)
+				if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+					drag = true; setFromInp(inp)
+				end
+			end)
+			UserInputService.InputChanged:Connect(function(inp)
+				if drag and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then
+					setFromInp(inp)
+				end
+			end)
+			UserInputService.InputEnded:Connect(function(inp)
+				if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+					drag = false
+				end
+			end)
+		end
+
+		local function Button(k, col, cb)
+			local b = Instance.new("TextButton")
+			b.Name = "Item"
+			b.Size = UDim2.new(1, 0, 0, 34)
+			b.BackgroundColor3 = col or Color3.fromRGB(60, 115, 225)
+			b.TextColor3 = Color3.new(1, 1, 1)
+			b.Font = Enum.Font.GothamBold
+			b.TextSize = 12
+			b.Parent = page
+			Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+			BindText(function() b.Text = T(k); b:SetAttribute("Label", b.Text) end)
+			b.MouseButton1Click:Connect(function() if cb then cb() end end)
+			return b
+		end
+
+		local function BindRow(act)
+			local b = Instance.new("TextButton")
+			b.Name = "Item"
+			b.Size = UDim2.new(1, 0, 0, 34)
+			b.BackgroundColor3 = Color3.fromRGB(38, 45, 64)
+			b.TextColor3 = Color3.fromRGB(220, 230, 255)
+			b.Font = Enum.Font.GothamMedium
+			b.TextSize = 12
+			b.Parent = page
+			Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+			local function refresh()
+				local gp, pc = binds[act], binds["pc_" .. act]
+				b.Text = string.upper(act) .. " [" .. (pc and pc.Name or "-") .. " / " .. (gp and gp.Name or "-") .. "]"
+				b:SetAttribute("Label", b.Text)
+			end
+			bindButtons[act] = refresh
+			BindText(refresh)
+			b.MouseButton1Click:Connect(function()
+				pendingBind = act
+				Notify("SHIDOOOO", T("rebind_msg"), 2.5)
+			end)
+		end
+
+		return { Section = Section, Toggle = Toggle, Slider = Slider, Button = Button, BindRow = BindRow }
+	end
+
+	local Veh = NewTab("tab_vehicle")
+	Veh.Section("sec_drive")
+	Veh.Slider("boost_pwr", 0, 100, 1, "%", State.velocityMult * 100, function(v) State.velocityMult = v / 100 end)
+	Veh.Slider("brake_pwr", 0, 100, 1, "%", State.velocityMult2 * 100, function(v) State.velocityMult2 = v / 100 end)
+	Veh.Slider("jump_pwr", 0, 250, 5, " st", State.jumpPower, function(v) State.jumpPower = v end)
+	Veh.Section("sec_speed")
+	Veh.Slider("max_speed", 100, 3000, 50, " MPH", State.maxMPH, function(v) State.maxMPH = v end)
+	Veh.Slider("accel_rate", 50, 1500, 50, " MPH/s", State.accelerationMPH, function(v) State.accelerationMPH = v end)
+	Veh.Toggle("realistic_accel", State.realisticMode, function(v) State.realisticMode = v end)
+	Veh.Toggle("cruise_en", State.cruiseEnabled, function(v) State.cruiseEnabled = v end)
+	Veh.Slider("cruise_spd", 20, 1500, 10, " MPH", State.cruiseSpeedMPH, function(v) State.cruiseSpeedMPH = v end)
+	Veh.Section("sec_handling")
+	Veh.Button("flip_btn", Color3.fromRGB(35, 145, 175), FlipVehicle)
+	Veh.Button("spin360_btn", Color3.fromRGB(205, 80, 140), DoCar360)
+	Veh.Toggle("antiflip_en", State.autoAntiFlip, function(v) State.autoAntiFlip = v end)
+	Veh.Toggle("drift_en", State.driftEnabled, function(v) State.driftEnabled = v end)
+	Veh.Slider("drift_pwr", 1, 8, 0.5, "x", State.driftPower, function(v) State.driftPower = v end)
+	Veh.Toggle("stick_en", State.stickEnabled, function(v) State.stickEnabled = v end)
+	Veh.Slider("stick_force", 10, 250, 5, " f", State.stickForce, function(v) State.stickForce = v end)
+	Veh.Section("sec_binds")
+	for _, act in ipairs({ "boost", "accel", "brake", "stop", "jump", "fly", "noclip" }) do Veh.BindRow(act) end
+
+	local Od = NewTab("tab_overdrive")
+	Od.Button("warp_btn", Color3.fromRGB(220, 85, 45), WarpDash)
+	Od.Slider("warp_dist", 10, 200, 5, " st", State.warpDist, function(v) State.warpDist = v end)
+	Od.Button("slam_btn", Color3.fromRGB(175, 50, 120), GroundSlam)
+	Od.Slider("slam_pwr", 50, 700, 25, " f", State.slamPower, function(v) State.slamPower = v end)
+	Od.Toggle("zerog_en", State.zeroGravity, function(v) State.zeroGravity = v end)
+	Od.Toggle("magnet_en", State.magnetEnabled, function(v) State.magnetEnabled = v end)
+	Od.Slider("magnet_pull", 30, 500, 15, " f", State.magnetForce, function(v) State.magnetForce = v end)
+	Od.Toggle("orbit_en", State.orbitShieldEnabled, function(v) State.orbitShieldEnabled = v end)
+	Od.Toggle("ram_en", State.ramEnabled, function(v) State.ramEnabled = v end)
+	Od.Slider("ram_pwr", 50, 700, 25, " f", State.ramPower, function(v) State.ramPower = v end)
+	Od.Button("tp_nearest", Color3.fromRGB(55, 125, 220), TeleportNearest)
+
+	local Fly = NewTab("tab_fly")
+	local flyT = Fly.Toggle("fly_en", State.flyEnabled, function(st)
+		State.flyEnabled = st
+		local char = LocalPlayer.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if st then
+			if State.fwfEnabled then EnsureFlyInstances(char)
+			elseif hum then
+				if seatWatch then seatWatch:Disconnect() end
+				if unseatWatch then unseatWatch:Disconnect() end
+				if hum.SeatPart then EnsureFlyInstances(char) end
+				seatWatch = hum:GetPropertyChangedSignal("SeatPart"):Connect(function() if hum.SeatPart then EnsureFlyInstances(char) end end)
+				unseatWatch = hum:GetPropertyChangedSignal("SeatPart"):Connect(function() if not hum.SeatPart and not State.fwfEnabled then StopFlyInstances() end end)
+			end
+		else
+			StopFlyInstances()
+			if seatWatch then seatWatch:Disconnect() seatWatch = nil end
+			if unseatWatch then unseatWatch:Disconnect() unseatWatch = nil end
+		end
+	end)
+	SetFlyToggleUI = function(v) flyT:Set(v) end
+
+	Fly.Toggle("fwf_en", State.fwfEnabled, function(v)
+		State.fwfEnabled = v
+		if State.flyEnabled then
+			if v then EnsureFlyInstances(LocalPlayer.Character) elseif not GetSeat() then StopFlyInstances() end
+		end
+	end)
+	Fly.Slider("fly_spd", 1, 50, 1, "x", State.flySpeed, function(v) State.flySpeed = v end)
+	Fly.Toggle("fly_pitch", State.pitchFollow, function(v) State.pitchFollow = v end)
+	Fly.Slider("fly_lean", 0, 100, 5, "%", math.floor(State.leanIntensity * 100), function(v) State.leanIntensity = v / 100 end)
+	Fly.Toggle("fly_antilock", State.antiLock, function(v) State.antiLock = v end)
+	Fly.Toggle("water_en", State.waterDrive, function(v)
+		State.waterDrive = v
+		if not v and waterPart then waterPart:Destroy() waterPart = nil end
+	end)
+	Fly.Toggle("noclip_en", State.noclipEnabled, function(v)
+		State.noclipEnabled = v
+		if not v then RestoreNoclip() end
+	end)
+
+	local Plr = NewTab("tab_player")
+	Plr.Toggle("third_person_en", State.forceThirdPerson, function(v)
+		State.forceThirdPerson = v
+		if not v then LocalPlayer.CameraMinZoomDistance = 0.5 end
+	end)
+	Plr.Slider("zoom_dist", 3, 45, 1, " st", State.thirdPersonZoom, function(v) State.thirdPersonZoom = v end)
+	Plr.Toggle("freecam_en", State.freecamEnabled, SetFreecam)
+	Plr.Slider("freecam_spd", 15, 240, 5, " st/s", State.freecamSpeed, function(v) State.freecamSpeed = v end)
+	Plr.Toggle("spinbot_en", State.spinBotEnabled, function(v) State.spinBotEnabled = v end)
+	Plr.Slider("spinbot_spd", 1, 80, 1, " r/s", State.spinBotSpeed, function(v) State.spinBotSpeed = v end)
+	Plr.Toggle("ws_en", State.customWalkEnabled, function(v)
+		State.customWalkEnabled = v
+		if not v and LocalPlayer.Character then
+			local h = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+			if h then h.WalkSpeed = 16 end
+		end
+	end)
+	Plr.Slider("ws_val", 16, 250, 2, "", State.customWalkSpeed, function(v) State.customWalkSpeed = v end)
+	Plr.Toggle("jp_en", State.customJumpEnabled, function(v)
+		State.customJumpEnabled = v
+		if not v and LocalPlayer.Character then
+			local h = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+			if h then h.JumpPower = 50 end
+		end
+	end)
+	Plr.Slider("jp_val", 50, 350, 5, "", State.customJumpPower, function(v) State.customJumpPower = v end)
+	Plr.Toggle("inf_jump_en", State.infiniteJump, function(v) State.infiniteJump = v end)
+	Plr.Toggle("antiafk_en", State.antiAfk, function(v) State.antiAfk = v end)
+
+	local Cmb = NewTab("tab_combat")
+	Cmb.Toggle("esp_en", State.espEnabled, function(v) State.espEnabled = v end)
+	Cmb.Toggle("esp_glow", State.espGlow, function(v) State.espGlow = v end)
+	Cmb.Toggle("esp_name", State.espName, function(v) State.espName = v end)
+	Cmb.Toggle("esp_hp", State.espHealth, function(v) State.espHealth = v end)
+	Cmb.Toggle("esp_dist", State.espDistance, function(v) State.espDistance = v end)
+	Cmb.Toggle("esp_look", State.espLookLine, function(v) State.espLookLine = v end)
+	Cmb.Slider("esp_transp", 0, 100, 5, "%", State.espTransparency * 100, function(v) State.espTransparency = v / 100 end)
+
+	Cmb.Toggle("aim_en", State.aimEnabled, function(v) State.aimEnabled = v end)
+	Cmb.Toggle("aim_center", State.aimCenterMode, function(v) State.aimCenterMode = v end)
+	Cmb.Toggle("aim_wall", State.aimWallCheck, function(v) State.aimWallCheck = v end)
+	Cmb.Toggle("aim_team", State.aimTeamCheck, function(v) State.aimTeamCheck = v end)
+	Cmb.Toggle("aim_friends", State.aimIgnoreFriends, function(v) State.aimIgnoreFriends = v end)
+	Cmb.Slider("aim_smooth", 0, 30, 1, "", State.aimSmoothness, function(v) State.aimSmoothness = v end)
+	Cmb.Slider("aim_pred", 0, 500, 5, " ms", State.aimPrediction, function(v) State.aimPrediction = v end)
+	Cmb.Slider("aim_fov", 20, 800, 10, " px", State.aimFOV, function(v) State.aimFOV = v end)
+	Cmb.Toggle("aim_show_fov", State.aimShowFOV, function(v) State.aimShowFOV = v end)
+	Cmb.Toggle("aim_rgb_fov", State.aimRGBFOV, function(v) State.aimRGBFOV = v end)
+	Cmb.Toggle("aim_autoshoot", State.aimAutoShoot, function(v) State.aimAutoShoot = v end)
+	Cmb.Toggle("aim_trigger", State.aimTriggerBot, function(v) State.aimTriggerBot = v end)
+	Cmb.Toggle("aim_airshot", State.aimAirshot, function(v) State.aimAirshot = v end)
+
+	local Hud = NewTab("tab_hud")
+	local touchHudRef, speedoRef = nil, nil
+
+	Hud.Button("lang_switch", Color3.fromRGB(70, 125, 235), function()
+		if Lang.Mode == "auto" then Lang.Mode = "fr"
+		elseif Lang.Mode == "fr" then Lang.Mode = "en"
+		else Lang.Mode = "auto" end
+		ApplyLang()
+		Notify("SHIDOOOO", string.upper(Lang.Mode) .. " -> " .. string.upper(Lang.Active), 2)
+	end)
+
+	Hud.Toggle("hud_touch", State.showTouchHUD, function(v)
+		State.showTouchHUD = v
+		if touchHudRef then touchHudRef.Enabled = v end
+	end)
+	Hud.Toggle("hud_speedo", State.showSpeedo, function(v)
+		State.showSpeedo = v
+		if speedoRef then speedoRef.Visible = v end
+	end)
+	Hud.Toggle("hud_hide_others", State.hideOtherGuis, function(v)
+		State.hideOtherGuis = v
+		for _, g in ipairs(PlayerGui:GetChildren()) do
+			if g:IsA("ScreenGui") and g.Name ~= "ShidoOverdriveUI" and g.Name ~= "ShidoTouchHUD" and g.Name ~= "ShidoOverdriveLoader" then
+				g.Enabled = not v
+			end
+		end
+	end)
+	Hud.Toggle("hud_chat", true, function(v) pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, v) end) end)
+	Hud.Toggle("hud_plist", true, function(v) pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, v) end) end)
+	Hud.Toggle("hud_fps", State.shadowOpt, function(v) State.shadowOpt = v; Lighting.GlobalShadows = not v end)
+
+	Hud.Button("save_cfg", Color3.fromRGB(40, 155, 95), function()
+		pcall(function() if writefile then writefile("ShidoOverdriveCfg.json", HttpService:JSONEncode(State)) end end)
+		Notify("SHIDOOOO", T("save_cfg"), 2)
+	end)
+	Hud.Button("load_cfg", Color3.fromRGB(55, 110, 195), function()
+		pcall(function()
+			if isfile and readfile and isfile("ShidoOverdriveCfg.json") then
+				local d = HttpService:JSONDecode(readfile("ShidoOverdriveCfg.json"))
+				for k, v in pairs(d) do if State[k] ~= nil then State[k] = v end end
+			end
+		end)
+		Notify("SHIDOOOO", T("load_cfg"), 2)
+	end)
+
+	-- HUD TACTILE
+	local oldTouch = PlayerGui:FindFirstChild("ShidoTouchHUD")
+	if oldTouch then oldTouch:Destroy() end
+
+	local touchGui = Instance.new("ScreenGui")
+	touchGui.Name = "ShidoTouchHUD"
+	touchGui.ResetOnSpawn = false
+	touchGui.IgnoreGuiInset = true
+	touchGui.DisplayOrder = 55
+	touchGui.Enabled = State.showTouchHUD
+	touchGui.Parent = PlayerGui
+	touchHudRef = touchGui
+
+	local function makeBtn(name, txt, sz, pos, col)
+		local b = Instance.new("TextButton")
+		b.Name = name
+		b.Size = sz
+		b.Position = pos
+		b.BackgroundColor3 = col
+		b.TextColor3 = Color3.new(1, 1, 1)
+		b.Font = Enum.Font.GothamBold
+		b.TextSize = 12
+		b.Text = txt
+		b.Parent = touchGui
+		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 10)
+		return b
+	end
+
+	local gas = makeBtn("GasBtn", "GAZ", UDim2.new(0, 86, 0, 145), UDim2.new(1, -104, 1, -175), Color3.fromRGB(35, 165, 75))
+	local brk = makeBtn("BrakeBtn", "FREIN", UDim2.new(0, 86, 0, 120), UDim2.new(1, -200, 1, -150), Color3.fromRGB(185, 45, 45))
+	makeBtn("BoostBtn", "BOOST", UDim2.new(0, 74, 0, 42), UDim2.new(1, -104, 1, -225), Color3.fromRGB(230, 130, 20)).MouseButton1Click:Connect(Boost)
+	makeBtn("JumpBtn", "JUMP", UDim2.new(0, 74, 0, 42), UDim2.new(1, -200, 1, -200), Color3.fromRGB(50, 120, 215)).MouseButton1Click:Connect(Jump)
+	makeBtn("StopBtn", "STOP", UDim2.new(0, 74, 0, 42), UDim2.new(1, -284, 1, -150), Color3.fromRGB(85, 85, 95)).MouseButton1Click:Connect(Stop)
+	makeBtn("FlyBtn", "FLY", UDim2.new(0, 74, 0, 42), UDim2.new(1, -284, 1, -200), Color3.fromRGB(130, 55, 200)).MouseButton1Click:Connect(function()
+		if SetFlyToggleUI then SetFlyToggleUI(not State.flyEnabled) end
+	end)
+	makeBtn("WarpBtn", "WARP", UDim2.new(0, 74, 0, 42), UDim2.new(1, -104, 1, -275), Color3.fromRGB(220, 85, 45)).MouseButton1Click:Connect(WarpDash)
+	makeBtn("SlamBtn", "SLAM", UDim2.new(0, 74, 0, 42), UDim2.new(1, -200, 1, -250), Color3.fromRGB(175, 50, 120)).MouseButton1Click:Connect(GroundSlam)
+
+	gas.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
+			accelerating = true; gas.BackgroundColor3 = Color3.fromRGB(55, 210, 100)
+		end
+	end)
+	gas.InputEnded:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
+			accelerating = false; gas.BackgroundColor3 = Color3.fromRGB(35, 165, 75)
+		end
+	end)
+	brk.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
+			braking = true; Brake(); brk.BackgroundColor3 = Color3.fromRGB(225, 65, 65)
+		end
+	end)
+	brk.InputEnded:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
+			braking = false; brk.BackgroundColor3 = Color3.fromRGB(185, 45, 45)
+		end
+	end)
+
+	local speedBox = Instance.new("TextLabel")
+	speedBox.Name = "SpeedBox"
+	speedBox.Size = UDim2.new(0, 230, 0, 34)
+	speedBox.Position = UDim2.new(0.5, -115, 0, 12)
+	speedBox.BackgroundColor3 = Color3.fromRGB(18, 22, 32)
+	speedBox.BackgroundTransparency = 0.22
+	speedBox.TextColor3 = Color3.new(1, 1, 1)
+	speedBox.Font = Enum.Font.GothamBold
+	speedBox.TextSize = 12
+	speedBox.Text = "0 MPH | 0 KM/H  •  MAX: 0"
+	speedBox.Visible = State.showSpeedo
+	speedBox.Parent = gui
+	Instance.new("UICorner", speedBox).CornerRadius = UDim.new(0, 8)
+	speedoRef = speedBox
+
+	RunService.Heartbeat:Connect(function()
+		if not speedBox.Visible then return end
+		local seat = GetSeat()
+		local part = (seat and GetVehicleRoot(seat)) or (LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart"))
+		if part then
+			local mph = math.floor(part.AssemblyLinearVelocity.Magnitude * 0.626)
+			local kmh = math.floor(mph * 1.609)
+			speedBox.Text = mph .. " MPH | " .. kmh .. " KM/H  •  MAX: " .. State.topSpeedMPH
+		end
+	end)
+
+	UserInputService.InputBegan:Connect(function(inp, gp)
+		if gp then return end
+		if inp.UserInputType == Enum.UserInputType.Keyboard and inp.KeyCode == Enum.KeyCode.RightShift then
+			win.Visible = not win.Visible
+		end
+	end)
+end
+
+-- ============================================================================
+-- 9. ENTRÉES CLAVIER & MANETTE
+-- ============================================================================
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed then return end
+
+	if pendingBind then
+		if input.UserInputType == Enum.UserInputType.Gamepad1 then binds[pendingBind] = input.KeyCode
+		elseif input.UserInputType == Enum.UserInputType.Keyboard then binds["pc_" .. pendingBind] = input.KeyCode
+		else return end
+		if bindButtons[pendingBind] then bindButtons[pendingBind]() end
+		Notify("SHIDOOOO", T("rebind_ok") .. input.KeyCode.Name, 2)
+		pendingBind = nil
+		return
+	end
+
+	local gp = (input.UserInputType == Enum.UserInputType.Gamepad1)
+	local kb = (input.UserInputType == Enum.UserInputType.Keyboard)
+
+	if (gp and input.KeyCode == binds.boost) or (kb and input.KeyCode == binds.pc_boost) then Boost()
+	elseif (gp and input.KeyCode == binds.accel) or (kb and input.KeyCode == binds.pc_accel) then accelerating = true
+	elseif (gp and input.KeyCode == binds.brake) or (kb and input.KeyCode == binds.pc_brake) then braking = true; Brake()
+	elseif (gp and input.KeyCode == binds.stop) or (kb and input.KeyCode == binds.pc_stop) then Stop()
+	elseif (gp and input.KeyCode == binds.jump) or (kb and input.KeyCode == binds.pc_jump) then Jump()
+	elseif (gp and input.KeyCode == binds.fly) or (kb and input.KeyCode == binds.pc_fly) then
+		if SetFlyToggleUI then SetFlyToggleUI(not State.flyEnabled) end
+	elseif (gp and input.KeyCode == binds.noclip) or (kb and input.KeyCode == binds.pc_noclip) then
+		State.noclipEnabled = not State.noclipEnabled
+		if not State.noclipEnabled then RestoreNoclip() end
+	end
+
+	if kb then
+		if input.KeyCode == Enum.KeyCode.W or input.KeyCode == Enum.KeyCode.Up then
+			if not table.find(flyDirs, "forward") then table.insert(flyDirs, "forward") end
+		elseif input.KeyCode == Enum.KeyCode.S or input.KeyCode == Enum.KeyCode.Down then
+			if not table.find(flyDirs, "backward") then table.insert(flyDirs, "backward") end
+		elseif input.KeyCode == Enum.KeyCode.A or input.KeyCode == Enum.KeyCode.Left then
+			if not table.find(flyDirs, "left") then table.insert(flyDirs, "left") end
+		elseif input.KeyCode == Enum.KeyCode.D or input.KeyCode == Enum.KeyCode.Right then
+			if not table.find(flyDirs, "right") then table.insert(flyDirs, "right") end
+		elseif input.KeyCode == Enum.KeyCode.E then
+			if not table.find(flyDirs, "up") then table.insert(flyDirs, "up") end
+		elseif input.KeyCode == Enum.KeyCode.LeftControl or input.KeyCode == Enum.KeyCode.Q then
+			if not table.find(flyDirs, "down") then table.insert(flyDirs, "down") end
+		end
+	elseif gp then
+		if input.KeyCode == Enum.KeyCode.ButtonR1 then
+			if not table.find(flyDirs, "up") then table.insert(flyDirs, "up") end
+		elseif input.KeyCode == Enum.KeyCode.ButtonL1 then
+			if not table.find(flyDirs, "down") then table.insert(flyDirs, "down") end
+		end
+	end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+	local gp = (input.UserInputType == Enum.UserInputType.Gamepad1)
+	local kb = (input.UserInputType == Enum.UserInputType.Keyboard)
+
+	if (gp and input.KeyCode == binds.accel) or (kb and input.KeyCode == binds.pc_accel) then accelerating = false
+	elseif (gp and input.KeyCode == binds.brake) or (kb and input.KeyCode == binds.pc_brake) then braking = false end
+
+	local function rem(d)
+		local i = table.find(flyDirs, d)
+		if i then table.remove(flyDirs, i) end
+	end
+
+	if kb then
+		if input.KeyCode == Enum.KeyCode.W or input.KeyCode == Enum.KeyCode.Up then rem("forward")
+		elseif input.KeyCode == Enum.KeyCode.S or input.KeyCode == Enum.KeyCode.Down then rem("backward")
+		elseif input.KeyCode == Enum.KeyCode.A or input.KeyCode == Enum.KeyCode.Left then rem("left")
+		elseif input.KeyCode == Enum.KeyCode.D or input.KeyCode == Enum.KeyCode.Right then rem("right")
+		elseif input.KeyCode == Enum.KeyCode.E then rem("up")
+		elseif input.KeyCode == Enum.KeyCode.LeftControl or input.KeyCode == Enum.KeyCode.Q then rem("down")
+		end
+	elseif gp then
+		if input.KeyCode == Enum.KeyCode.ButtonR1 then rem("up")
+		elseif input.KeyCode == Enum.KeyCode.ButtonL1 then rem("down")
+		end
+	end
+end)
+
+LocalPlayer.CharacterAdded:Connect(function(char)
+	char:WaitForChild("HumanoidRootPart", 5)
+	task.wait(0.2)
+	if State.flyEnabled and State.fwfEnabled then EnsureFlyInstances(char) end
+end)
+
+-- ============================================================================
+-- 10. DÉMARRAGE
+-- ============================================================================
+ShowLoader(function()
+	BuildUI()
+	Notify("SHIDOOOO", T("load_4"), 2)
+end)
